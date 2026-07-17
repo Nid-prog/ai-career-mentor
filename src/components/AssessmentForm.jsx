@@ -1,0 +1,482 @@
+import { useState, useEffect } from "react";
+import { getCareerAdvice } from "../gemini";
+import jsPDF from "jspdf";
+
+function AssessmentForm() {
+
+  const [name, setName] = useState("");
+  const [education, setEducation] = useState("");
+  const [skills, setSkills] = useState("");
+  const [interests, setInterests] = useState("");
+
+  const [result, setResult] = useState("");
+  const [score, setScore] = useState(0);
+
+  const [savedReports, setSavedReports] = useState([]);
+
+  const [careerData, setCareerData] = useState({
+    bestCareer: "",
+    whyCareer: "",
+    careerScore: "",
+    skills: "",
+    roadmap: "",
+    certifications: "",
+    motivation: ""
+  });
+
+  const [loading, setLoading] = useState(false);
+
+
+  useEffect(() => {
+
+    const reports =
+      JSON.parse(localStorage.getItem("careerReports")) || [];
+
+    setSavedReports(reports);
+
+  }, []);
+
+
+
+  function extractCareerData(text) {
+
+    const cleanText = text
+      .replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, "")
+      .replace(/\*\*/g, "")
+      .replace(/#/g, "")
+      .trim();
+
+
+    return {
+
+      bestCareer:
+        cleanText
+        .split("Why This Career")[0]
+        .replace("Career Report", "")
+        .replace("Best Career", "")
+        .trim(),
+
+
+      whyCareer:
+        cleanText
+        .split("Why This Career")[1]
+        ?.split("Career Score")[0]
+        ?.trim(),
+
+
+      careerScore:
+        cleanText
+        .split("Career Score")[1]
+        ?.split("Skills To Learn")[0]
+        ?.trim(),
+
+
+      skills:
+        cleanText
+        .split("Skills To Learn")[1]
+        ?.split("6 Month Learning Roadmap")[0]
+        ?.trim(),
+
+
+      roadmap:
+        cleanText
+        .split("6 Month Learning Roadmap")[1]
+        ?.split("Recommended Certifications")[0]
+        ?.trim(),
+
+
+      certifications:
+        cleanText
+        .split("Recommended Certifications")[1]
+        ?.split("Motivation")[0]
+        ?.trim(),
+
+
+      motivation:
+        cleanText
+        .split("Motivation")[1]
+        ?.split("Career Readiness Score")[0]
+        ?.trim()
+
+    };
+
+  }
+
+
+
+
+  function loadReport(report){
+
+    setResult(report);
+
+
+    const data = extractCareerData(report);
+
+    setCareerData(data);
+
+
+    const scoreMatch =
+      report.match(/Career Readiness Score:\s*(\d+)/)
+      ||
+      report.match(/Career Score:\s*(\d+)/);
+
+
+    if(scoreMatch){
+
+      setScore(Number(scoreMatch[1]));
+
+    }
+
+
+    window.scrollTo({
+      top:0,
+      behavior:"smooth"
+    });
+
+  }
+
+
+
+
+
+  async function handleGenerate(){
+
+    const prompt = `
+Name: ${name}
+Education: ${education}
+Skills: ${skills}
+Interests: ${interests}
+
+Create a clean career report.
+
+Do not use emojis.
+
+Use these headings:
+
+Best Career:
+
+Why This Career:
+
+Career Score:
+
+Skills To Learn:
+
+6 Month Learning Roadmap:
+
+Recommended Certifications:
+
+Motivation:
+
+Career Readiness Score:
+Career Readiness Score: XX/100
+`;
+
+
+    try{
+
+      setLoading(true);
+
+
+      const response =
+      await getCareerAdvice(prompt);
+
+
+      setResult(response);
+
+
+      setCareerData(
+        extractCareerData(response)
+      );
+
+
+      const scoreMatch =
+      response.match(/Career Readiness Score:\s*(\d+)/)
+      ||
+      response.match(/Career Score:\s*(\d+)/);
+
+
+
+      if(scoreMatch){
+
+        setScore(Number(scoreMatch[1]));
+
+      }
+
+
+
+      const newReport = {
+
+        date:new Date().toLocaleString(),
+
+        report:response
+
+      };
+
+
+      const updatedReports=[
+        ...savedReports,
+        newReport
+      ];
+
+
+      localStorage.setItem(
+        "careerReports",
+        JSON.stringify(updatedReports)
+      );
+
+
+      setSavedReports(updatedReports);
+
+
+    }
+    catch(error){
+
+      console.log(error);
+
+      setResult(error.message);
+
+    }
+    finally{
+
+      setLoading(false);
+
+    }
+
+  }
+
+
+
+
+
+ function downloadPDF(){
+
+  const doc = new jsPDF();
+
+  let y = 20;
+
+
+  // Title
+  doc.setFontSize(16);
+
+  doc.text(
+    "AI Career Report",
+    20,
+    y
+  );
+
+
+  y += 12;
+
+
+  // Report content size
+  doc.setFontSize(10);
+
+
+  const cleanText = result
+    .replace(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/gu, "")
+    .replace(/[^\x00-\x7F]/g, "");
+
+
+  const lines = cleanText.split("\n");
+
+
+  lines.forEach((line)=>{
+
+
+    if(y > 280){
+
+      doc.addPage();
+
+      y = 20;
+
+      doc.setFontSize(10);
+
+    }
+
+
+    const wrappedText =
+      doc.splitTextToSize(line, 170);
+
+
+    doc.text(
+      wrappedText,
+      20,
+      y
+    );
+
+
+    y += wrappedText.length * 5;
+
+
+  });
+
+
+  doc.save(
+    "AI_Career_Report.pdf"
+  );
+
+}
+
+
+return (
+
+<div className="form-container">
+
+
+<h2>Career Assessment</h2>
+
+
+<input placeholder="Name"
+value={name}
+onChange={(e)=>setName(e.target.value)}
+/>
+
+
+<input placeholder="Education"
+value={education}
+onChange={(e)=>setEducation(e.target.value)}
+/>
+
+
+<input placeholder="Skills"
+value={skills}
+onChange={(e)=>setSkills(e.target.value)}
+/>
+
+
+<input placeholder="Interests"
+value={interests}
+onChange={(e)=>setInterests(e.target.value)}
+/>
+
+
+
+<button onClick={handleGenerate} disabled={loading}>
+
+{loading ? "🤖 AI is Thinking..." :
+"Generate AI Career Advice"}
+
+</button>
+
+
+
+{result &&
+
+<div className="result-box">
+
+
+<h3>AI Career Report</h3>
+
+
+<div className="dashboard">
+
+
+<div className="card">
+<h3>💼 Best Career</h3>
+<p>{careerData.bestCareer}</p>
+</div>
+
+
+<div className="card">
+<h3>❓ Why This Career</h3>
+<p>{careerData.whyCareer}</p>
+</div>
+
+
+<div className="card">
+<h3>📊 Career Score</h3>
+<p>{careerData.careerScore}</p>
+</div>
+
+
+<div className="card">
+<h3>🛠 Skills To Learn</h3>
+<p>{careerData.skills}</p>
+</div>
+
+
+<div className="card">
+<h3>🗺 6 Month Roadmap</h3>
+<p>{careerData.roadmap}</p>
+</div>
+
+
+<div className="card">
+<h3>🎓 Certifications</h3>
+<p>{careerData.certifications}</p>
+</div>
+
+
+<div className="card">
+<h3>🌟 Motivation</h3>
+<p>{careerData.motivation}</p>
+</div>
+
+
+</div>
+
+
+
+<h3>Career Readiness Score</h3>
+
+
+<div className="progress-bar">
+
+<div
+className="progress-fill"
+style={{width:`${score}%`}}
+>
+{score}%
+
+</div>
+
+</div>
+
+
+
+<button onClick={downloadPDF}>
+Download Career Report PDF
+</button>
+
+
+
+</div>
+
+}
+
+
+
+
+<h2>Previous Career Reports</h2>
+
+
+{
+savedReports.map((item,index)=>(
+
+<div className="card" key={index}>
+
+<p>{item.date}</p>
+
+
+<button
+onClick={()=>loadReport(item.report)}
+>
+View Report
+</button>
+
+
+</div>
+
+))
+}
+
+
+</div>
+
+);
+
+
+}
+
+
+export default AssessmentForm;
