@@ -15,14 +15,17 @@ function AssessmentForm() {
   const [savedReports, setSavedReports] = useState([]);
 
   const [careerData, setCareerData] = useState({
-    bestCareer: "",
-    whyCareer: "",
-    careerScore: "",
-    skills: "",
-    roadmap: "",
-    certifications: "",
-    motivation: ""
-  });
+  topCareers: "",
+  bestCareer: "",
+  whyCareer: "",
+  careerScore: "",
+  skills: "",
+  roadmap: "",
+  certifications: "",
+  projects: "",
+  companies: "",
+  motivation: ""
+});
 
   const [loading, setLoading] = useState(false);
 
@@ -49,57 +52,67 @@ function AssessmentForm() {
 
     return {
 
-      bestCareer:
-        cleanText
-        .split("Why This Career")[0]
-        .replace("Career Report", "")
-        .replace("Best Career", "")
-        .trim(),
+  topCareers:
+    cleanText
+      .split("Top 3 Career Recommendations")[1]
+      ?.split("Best Career")[0]
+      ?.trim(),
 
+  bestCareer:
+    cleanText
+      .split("Best Career")[1]
+      ?.split("Why This Career")[0]
+      ?.trim(),
 
-      whyCareer:
-        cleanText
-        .split("Why This Career")[1]
-        ?.split("Career Score")[0]
-        ?.trim(),
+  whyCareer:
+    cleanText
+      .split("Why This Career")[1]
+      ?.split("Career Score")[0]
+      ?.trim(),
 
+  careerScore:
+    cleanText
+      .split("Career Score")[1]
+      ?.split("Skills To Learn")[0]
+      ?.trim(),
 
-      careerScore:
-        cleanText
-        .split("Career Score")[1]
-        ?.split("Skills To Learn")[0]
-        ?.trim(),
+  skills:
+    cleanText
+      .split("Skills To Learn")[1]
+      ?.split("6 Month Learning Roadmap")[0]
+      ?.trim(),
 
+  roadmap:
+    cleanText
+      .split("6 Month Learning Roadmap")[1]
+      ?.split("Recommended Certifications")[0]
+      ?.trim(),
 
-      skills:
-        cleanText
-        .split("Skills To Learn")[1]
-        ?.split("6 Month Learning Roadmap")[0]
-        ?.trim(),
+  certifications:
+    cleanText
+      .split("Recommended Certifications")[1]
+      ?.split("Recommended Projects")[0]
+      ?.trim(),
 
+  projects:
+    cleanText
+      .split("Recommended Projects")[1]
+      ?.split("Companies Hiring")[0]
+      ?.trim(),
 
-      roadmap:
-        cleanText
-        .split("6 Month Learning Roadmap")[1]
-        ?.split("Recommended Certifications")[0]
-        ?.trim(),
+  companies:
+    cleanText
+      .split("Companies Hiring")[1]
+      ?.split("Motivation")[0]
+      ?.trim(),
 
+  motivation:
+    cleanText
+      .split("Motivation")[1]
+      ?.split("Career Readiness Score")[0]
+      ?.trim()
 
-      certifications:
-        cleanText
-        .split("Recommended Certifications")[1]
-        ?.split("Motivation")[0]
-        ?.trim(),
-
-
-      motivation:
-        cleanText
-        .split("Motivation")[1]
-        ?.split("Career Readiness Score")[0]
-        ?.trim()
-
-    };
-
+  };
   }
 
 
@@ -151,7 +164,9 @@ Create a clean career report.
 
 Do not use emojis.
 
-Use these headings:
+Use these exact headings:
+
+Top 3 Career Recommendations:
 
 Best Career:
 
@@ -165,13 +180,15 @@ Skills To Learn:
 
 Recommended Certifications:
 
+Recommended Projects:
+
+Companies Hiring:
+
 Motivation:
 
 Career Readiness Score:
 Career Readiness Score: XX/100
 `;
-
-
     try{
 
       setLoading(true);
