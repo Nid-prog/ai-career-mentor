@@ -1,4 +1,4 @@
-function Hero({ onStart }) {
+function Hero({ onStart, showForm }) {
   return (
     <div className="hero">
       <h1>Discover Your Dream Career</h1>
@@ -8,9 +8,11 @@ function Hero({ onStart }) {
         skills, and interests.
       </p>
 
-      <button onClick={onStart}>
-        Start Career Assessment
-      </button>
+      {!showForm && (
+        <button onClick={onStart}>
+          Start Career Assessment
+        </button>
+      )}
     </div>
   );
 }

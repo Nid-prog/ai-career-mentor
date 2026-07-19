@@ -19,10 +19,14 @@ function AssessmentForm() {
   bestCareer: "",
   whyCareer: "",
   careerScore: "",
+  currentSkills: "",
   skills: "",
+  skillGap: "",
   roadmap: "",
   certifications: "",
   projects: "",
+  salary: "",
+  interviewQuestions: "",
   companies: "",
   motivation: ""
 });
@@ -73,30 +77,54 @@ function AssessmentForm() {
   careerScore:
     cleanText
       .split("Career Score")[1]
+      ?.split("Current Skills")[0]
+      ?.trim(),
+
+  currentSkills:
+    cleanText
+      .split("Current Skills")[1]
       ?.split("Skills To Learn")[0]
       ?.trim(),
 
   skills:
     cleanText
       .split("Skills To Learn")[1]
+      ?.split("Skill Gap Analysis")[0]
+      ?.trim(),
+
+  skillGap:
+    cleanText
+      .split("Skill Gap Analysis")[1]
       ?.split("6 Month Learning Roadmap")[0]
       ?.trim(),
 
   roadmap:
     cleanText
       .split("6 Month Learning Roadmap")[1]
-      ?.split("Recommended Certifications")[0]
+      ?.split("Recommended Projects")[0]
       ?.trim(),
 
   certifications:
     cleanText
       .split("Recommended Certifications")[1]
-      ?.split("Recommended Projects")[0]
+      ?.split("Salary Range")[0]
       ?.trim(),
 
   projects:
     cleanText
       .split("Recommended Projects")[1]
+      ?.split("Recommended Certifications")[0]
+      ?.trim(),
+
+  salary:
+    cleanText
+      .split("Salary Range")[1]
+      ?.split("Top 5 Interview Questions")[0]
+      ?.trim(),
+
+  interviewQuestions:
+    cleanText
+      .split("Top 5 Interview Questions")[1]
       ?.split("Companies Hiring")[0]
       ?.trim(),
 
@@ -112,7 +140,7 @@ function AssessmentForm() {
       ?.split("Career Readiness Score")[0]
       ?.trim()
 
-  };
+};
   }
 
 
@@ -160,34 +188,57 @@ Education: ${education}
 Skills: ${skills}
 Interests: ${interests}
 
-Create a clean career report.
+Generate a professional AI Career Report.
 
-Do not use emojis.
-
-Use these exact headings:
+You MUST include all the headings exactly in this order.
 
 Top 3 Career Recommendations:
+- Give exactly 3 career options with match percentage.
 
 Best Career:
 
 Why This Career:
 
 Career Score:
+- Score out of 100.
+
+Current Skills:
+- List the skills the user already has.
 
 Skills To Learn:
+- List only missing skills.
+
+Skill Gap Analysis:
+- Explain what skills are missing and why they are important.
 
 6 Month Learning Roadmap:
-
-Recommended Certifications:
+- Month-wise roadmap.
 
 Recommended Projects:
+- Give exactly 3 projects.
+
+Recommended Certifications:
+- Give at least 2 certifications.
+
+Salary Range:
+- Fresher
+- Mid-Level
+- Senior
+
+Top 5 Interview Questions:
+- Give 5 interview questions for the selected career.
 
 Companies Hiring:
+- Give exactly 5 companies.
 
 Motivation:
 
 Career Readiness Score:
-Career Readiness Score: XX/100
+- XX/100
+
+Return the report with clear headings only.
+Do not skip any section.
+Do not use emojis.
 `;
     try{
 
@@ -377,7 +428,7 @@ onChange={(e)=>setInterests(e.target.value)}
 
 
 
-{result &&
+{result && (
 
 <div className="result-box">
 
@@ -386,49 +437,72 @@ onChange={(e)=>setInterests(e.target.value)}
 
 
 <div className="dashboard">
-
-
 <div className="card">
 <h3>💼 Best Career</h3>
 <p>{careerData.bestCareer}</p>
 </div>
-
 
 <div className="card">
 <h3>❓ Why This Career</h3>
 <p>{careerData.whyCareer}</p>
 </div>
 
-
 <div className="card">
 <h3>📊 Career Score</h3>
 <p>{careerData.careerScore}</p>
 </div>
 
+<div className="card">
+<h3>✅ Current Skills</h3>
+<p>{careerData.currentSkills}</p>
+</div>
 
 <div className="card">
 <h3>🛠 Skills To Learn</h3>
 <p>{careerData.skills}</p>
 </div>
 
+<div className="card">
+<h3>📉 Skill Gap Analysis</h3>
+<p>{careerData.skillGap}</p>
+</div>
 
 <div className="card">
 <h3>🗺 6 Month Roadmap</h3>
 <p>{careerData.roadmap}</p>
 </div>
 
-
 <div className="card">
 <h3>🎓 Certifications</h3>
 <p>{careerData.certifications}</p>
 </div>
 
+<div className="card">
+<h3>🚀 Recommended Projects</h3>
+<p>{careerData.projects}</p>
+</div>
+
+<div className="card">
+<h3>💰 Salary Range</h3>
+<p>{careerData.salary}</p>
+</div>
+
+<div className="card">
+<h3>🎤 Top 5 Interview Questions</h3>
+<p style={{ whiteSpace: "pre-line" }}>
+  {careerData.interviewQuestions}
+</p>
+</div>
+
+<div className="card">
+<h3>🏢 Companies Hiring</h3>
+<p>{careerData.companies}</p>
+</div>
 
 <div className="card">
 <h3>🌟 Motivation</h3>
 <p>{careerData.motivation}</p>
 </div>
-
 
 </div>
 
@@ -438,18 +512,13 @@ onChange={(e)=>setInterests(e.target.value)}
 
 
 <div className="progress-bar">
-
-<div
-className="progress-fill"
-style={{width:`${score}%`}}
->
-{score}%
-
+  <div
+    className="progress-fill"
+    style={{ width: score + "%" }}
+  >
+    {score}%
+  </div>
 </div>
-
-</div>
-
-
 
 <button onClick={downloadPDF}>
 Download Career Report PDF
@@ -459,7 +528,7 @@ Download Career Report PDF
 
 </div>
 
-}
+)}
 
 
 
@@ -497,3 +566,17 @@ View Report
 
 
 export default AssessmentForm;
+
+<footer
+  style={{
+    textAlign: "center",
+    padding: "30px",
+    marginTop: "50px",
+    background: "#1e3a8a",
+    color: "white"
+  }}
+>
+  <p style={{ color: "white", margin: 0 }}>
+    © 2026 AI Career Mentor | Built with React & Gemini AI
+  </p>
+</footer>
